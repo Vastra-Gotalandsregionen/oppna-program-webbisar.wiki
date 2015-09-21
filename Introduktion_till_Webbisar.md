@@ -2,12 +2,12 @@
 
 
 
-# Inneh?ll 
+# Innehåll 
 
-* Inneh?ll 
+* Innehåll 
 * Introduktion 
-* System?versikt 
-* Webbapplikationen - f?r att visa webbisar 
+* Systemöversikt 
+* Webbapplikationen - för att visa webbisar 
  * Integration med !EpiServer 
   * P3P 
  * Felhantering 
@@ -16,17 +16,17 @@
 * Servning av mediafiler 
 *'1.0' encoding
 * "/media" docBase
-* Portlets - f?r att editera webbisar 
+* Portlets - för att editera webbisar 
  * !EditWebbis Portlet 
  * !AdminEditWebbis Portlet 
 * Widget 
 * Databas 
 * Konfiguration 
 * dev, test 
-* S?tta upp sin lokala utvecklingsmilj? 
+* Sätta upp sin lokala utvecklingsmiljö 
  * Ladda hem och installera en lokal databas 
- * Skapa en lokal katalog f?r lucene-indexet 
- * Skapa en lokal katalog f?r mediafiler 
+ * Skapa en lokal katalog för lucene-indexet 
+ * Skapa en lokal katalog för mediafiler 
  * Konfigurera din lokala Tomcat att serva mediafiler 
  * Populera den lokala databasen och lucene-indexet med testdata 
  * Testa portlets/webapp lokalt 
@@ -40,56 +40,56 @@
 
 # Introduktion 
 
-Webbisar ?r en webbapplikation som har som huvudsyfte att lagra och visa bilder/film p? nyf?dda b?bisar, sk "webbisar". Genom att logga in i portalen (i VGRs fall med e-id) kan nyblivna f?r?ldrar sj?lva l?gga upp och administrera mediafiler p? sina nyf?dda. Webbapplikationen visar sedan upp webbisarna. 
+Webbisar är en webbapplikation som har som huvudsyfte att lagra och visa bilder/film på nyfödda bäbisar, sk "webbisar". Genom att logga in i portalen (i VGRs fall med e-id) kan nyblivna föräldrar själva lägga upp och administrera mediafiler på sina nyfödda. Webbapplikationen visar sedan upp webbisarna. 
 
-Det finns ?ven en "widget" som kan anv?ndas p? andra webbsidor f?r att l?nka till webbisar-applikationen. Se webbisar p? adressen http://vard.vgregion.se
+Det finns även en "widget" som kan användas på andra webbsidor för att länka till webbisar-applikationen. Se webbisar på adressen http://vard.vgregion.se
 
-# System?versikt 
+# Systemöversikt 
 
-Webbisar best?r av tv? huvudkomponenter, en webapplikation som exekverar i en web-container, i dagsl?get Apache Tomcat och en portlet webbapplikation med tv? portlets som exekverar i en JSR 286-kompatibel portal, t ex i IBM Websphere Portal. F?rutom dessa tv? komponenter finns det ?ven en mediaservlet som servar mediafiler. I dagsl?get g?rs detta fr?n Apache Tomcat (se nedan f?r konfiguration) men mediafilerna skulle ?ven kunna ligga n?gon annanstans. 
+Webbisar består av två huvudkomponenter, en webapplikation som exekverar i en web-container, i dagsläget Apache Tomcat och en portlet webbapplikation med två portlets som exekverar i en JSR 286-kompatibel portal, t ex i IBM Websphere Portal. Förutom dessa två komponenter finns det även en mediaservlet som servar mediafiler. I dagsläget görs detta från Apache Tomcat (se nedan för konfiguration) men mediafilerna skulle även kunna ligga någon annanstans. 
 
-Webbapplikationen innefattar funktionalitet f?r att s?ka efter och visa upp webbisar samt f?r att spara och uppdatera webbisar. Det ?r dock portlet-komponenten som implementerar gr?nssnittet f?r att l?gga till och uppdatera webbisar. Detta f?r att anv?ndaren ska tvingas logga in (vi utnyttjar portalens inloggning mha e-id) innan han/hon l?gger upp sina webbisar. Portlet-komponenterna kommunicerar med webapplikationen via HTTP (p? URL:en `http://<host>/webbisar/remoting`) och FTP. HTTP anv?nds f?r att g?ra remote-anrop via Spring Remoting och FTP anv?nds f?r att ?verf?ra mediafiler. Dessa gr?nssnitt ?r ej ?tkomliga utifr?n utan n?s bara fr?n portalen.
+Webbapplikationen innefattar funktionalitet för att söka efter och visa upp webbisar samt för att spara och uppdatera webbisar. Det är dock portlet-komponenten som implementerar gränssnittet för att lägga till och uppdatera webbisar. Detta för att användaren ska tvingas logga in (vi utnyttjar portalens inloggning mha e-id) innan han/hon lägger upp sina webbisar. Portlet-komponenterna kommunicerar med webapplikationen via HTTP (på URL:en `http://<host>/webbisar/remoting`) och FTP. HTTP används för att göra remote-anrop via Spring Remoting och FTP används för att överföra mediafiler. Dessa gränssnitt är ej åtkomliga utifrån utan nås bara från portalen.
 
-Tv? diskareor anv?nds lokalt p? Apache Tomcat servern. En f?r att lagra mediafiler och en f?r att lagra ett Lucene-index som anv?nds i s?kningar. 
+Två diskareor används lokalt på Apache Tomcat servern. En för att lagra mediafiler och en för att lagra ett Lucene-index som används i sökningar. 
 
 ![](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/bilder/systemoversikt.png)
 
-# Webbapplikationen - f?r att visa webbisar 
-Web-applikationen ?r utvecklad i enlighet med [?ppna programs referensarkitektur](https://github.com/Vastra-Gotalandsregionen/oppna-program/wiki/Introduktion_till_RA ) och ?r d?rf?r baserad p? [Spring Webflow version 2](http://www.springsource.org/webflow ) och [JSF](http://java.sun.com/javaee/javaserverfaces/ )/[://facelets.dev.java.net/ Facelets](https). Detta g?r att applikationen har tillst?nd kopplat till en anv?ndares session och anv?ndaren befinner sig alltid i ett fl?de. Det finns tv? ing?ngar till fl?det:
+# Webbapplikationen - för att visa webbisar 
+Web-applikationen är utvecklad i enlighet med [Öppna programs referensarkitektur](https://github.com/Vastra-Gotalandsregionen/oppna-program/wiki/Introduktion_till_RA ) och är därför baserad på [Spring Webflow version 2](http://www.springsource.org/webflow ) och [JSF](http://java.sun.com/javaee/javaserverfaces/ )/[://facelets.dev.java.net/ Facelets](https). Detta gör att applikationen har tillstånd kopplat till en användares session och användaren befinner sig alltid i ett flöde. Det finns två ingångar till flödet:
 
   1.  `http://<host>/webbisar/`
   1.  `http://<host>/webbisar/?webbisId=<id>`
 
-Den f?rsta URL:en g?r att man hamnar p? f?rstasidan och den andra att man hamnar direkt p? en webbis med det angivna id:et.
+Den första URL:en gör att man hamnar på förstasidan och den andra att man hamnar direkt på en webbis med det angivna id:et.
 
 ## Integration med !EpiServer 
-Den naturliga ing?ngen f?r en anv?ndare ?r via VGRs publika v?rdportal http://vard.vgregion.se . V?rdportalen baseras p? !EpiServer och webbisar ?r inlemmad som en gadget i denna. N?r anv?ndaren klickar p? gadgeten s? hamnar han/hon p? sidan som visas i bilden nedan. Bilden nedan visar hur Webbisar integrerar med !EpiServer. P? sidan i !EpiServer finns en iframe f?r webbisar-applikationen (innanf?r den r?da ramen). Denna iframe pekar p? urlen till webbisar (ex `http://webbisar.vgregion.se/webbisar`). Den kan ?ven hantera vidarebefordran av parametrar fr?n den yttre sidan till iframe i det fallet att man l?nkar direkt till en webbis. 
+Den naturliga ingången för en användare är via VGRs publika vårdportal http://vard.vgregion.se . Vårdportalen baseras på !EpiServer och webbisar är inlemmad som en gadget i denna. När användaren klickar på gadgeten så hamnar han/hon på sidan som visas i bilden nedan. Bilden nedan visar hur Webbisar integrerar med !EpiServer. På sidan i !EpiServer finns en iframe för webbisar-applikationen (innanför den röda ramen). Denna iframe pekar på urlen till webbisar (ex `http://webbisar.vgregion.se/webbisar`). Den kan även hantera vidarebefordran av parametrar från den yttre sidan till iframe i det fallet att man länkar direkt till en webbis. 
 
 ![](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/bilder/integration_med_episerver.png)
  
 ### P3P  
-F?r att kunna k?ra i en iframe i Internet Explorer 6 och 7 s? kr?vs att man annonserar att man inte g?r vissa saker med cookies som skulle kunna inkr?kta p? anv?ndarens integritet. Eftersom vi inte anv?nder anv?ndarens identitet i Webbisar-applikationen s? har vi ett servlet filter som l?gger p? en P3P header i varje response. Denna header g?r att Internet Explorer 6 och 7 kan s?tta cookien i iframe:en.
+För att kunna köra i en iframe i Internet Explorer 6 och 7 så krävs att man annonserar att man inte gör vissa saker med cookies som skulle kunna inkräkta på användarens integritet. Eftersom vi inte använder användarens identitet i Webbisar-applikationen så har vi ett servlet filter som lägger på en P3P header i varje response. Denna header gör att Internet Explorer 6 och 7 kan sätta cookien i iframe:en.
 
 
 ## Felhantering 
 
-Om n?got g?r fel i applikationen s? g?rs en redirect till en servlet (`<host>/webbisar/internalerror/*`). Denna redirect g?rs dels fr?n getlink.xhtml och dels fr?n error.xhtml. Servleten som hanterar requests f?r internalerror f?rs?ker g?ra redirect till f?rsta sidan och r?knar i anv?ndarsessionen upp det antal fel som intr?ffar inom 10 sekunder. Om det antalet ?verstiger tre, s? g?rs redirect till en felsida som meddelar att applikationen har ett internt fel.
+Om något går fel i applikationen så görs en redirect till en servlet (`<host>/webbisar/internalerror/*`). Denna redirect görs dels från getlink.xhtml och dels från error.xhtml. Servleten som hanterar requests för internalerror försöker göra redirect till första sidan och räknar i användarsessionen upp det antal fel som inträffar inom 10 sekunder. Om det antalet överstiger tre, så görs redirect till en felsida som meddelar att applikationen har ett internt fel.
 
-Anledningen till detta uppl?gg ?r att man f?r ett fel d? en anv?ndarsession och d?rmed ett fl?de r?kar ut f?r en timeout. Detta m?ste hanteras p? n?got s?tt. Nuvarande l?sning ?r inte optimal men fungerar. 
+Anledningen till detta upplägg är att man får ett fel då en användarsession och därmed ett flöde råkar ut för en timeout. Detta måste hanteras på något sätt. Nuvarande lösning är inte optimal men fungerar. 
 
 
 ## Loggning  
 
-Applikationen har en eventlog som hittas under Apache Tomcats installations-katalog under `logs`. Filen heter `tracelog.log`. I den kan man se n?r anv?ndare skapat, uppdaterat samt tagit bort webbisar. ?vrig loggning sker i `webbisar.log`.
+Applikationen har en eventlog som hittas under Apache Tomcats installations-katalog under `logs`. Filen heter `tracelog.log`. I den kan man se när användare skapat, uppdaterat samt tagit bort webbisar. Övrig loggning sker i `webbisar.log`.
 
 ## Tredjepartsramverk 
-Applikationen anv?nder sig av JPA och Hibernate f?r databas-persistens. Dessutom anv?nds Hibernate Search och Hibernate Validator. Den f?rstn?mnda ?r ett ramverk f?r att indexera och till?ta s?kningar p? databasentiteter via ett Lucene-index. Hibernate Search integrerar med Hibernate. Hibernate Validator anv?nds f?r datavalidering.
+Applikationen använder sig av JPA och Hibernate för databas-persistens. Dessutom används Hibernate Search och Hibernate Validator. Den förstnämnda är ett ramverk för att indexera och tillåta sökningar på databasentiteter via ett Lucene-index. Hibernate Search integrerar med Hibernate. Hibernate Validator används för datavalidering.
 
 # Servning av mediafiler 
 
-Som en tempor?r l?sning lagras mediafiler direkt p? den lokala disken p? Apache Tomcat-maskinen (t ex under `C:/webbisar/mediafiles`). F?r att dessa mediafiler ska kunna kommas ?t via http beh?ver f?ljande konfiguration g?ras i Tomcat: 
+Som en temporär lösning lagras mediafiler direkt på den lokala disken på Apache Tomcat-maskinen (t ex under `C:/webbisar/mediafiles`). För att dessa mediafiler ska kunna kommas åt via http behöver följande konfiguration göras i Tomcat: 
 
-Under .../tomcat/conf/Catalina/localhost/ eller .../tomcat/conf, beroende p? Tomcat-version, finns filen mediafiles.xml med inneh?llet
+Under .../tomcat/conf/Catalina/localhost/ eller .../tomcat/conf, beroende på Tomcat-version, finns filen mediafiles.xml med innehållet
 
 
     <?xml version#'1.0' encoding'utf-8'?>
@@ -97,180 +97,181 @@ Under .../tomcat/conf/Catalina/localhost/ eller .../tomcat/conf, beroende p? Tom
     </Context>
     
 
-Denna konfiguration inneb?r att det g?r att komma ?t mediafiler i den lokala katalogen `C:/webbisar/mediafiles` och dess underkataloger via Tomcat-servern: `http://<host>/media/`. 
+Denna konfiguration innebär att det går att komma åt mediafiler i den lokala katalogen `C:/webbisar/mediafiles` och dess underkataloger via Tomcat-servern: `http://<host>/media/`. 
 
-# Portlets - f?r att editera webbisar  
-Applikationen har tv? portlets, en som anv?nds f?r att l?gga till och uppdatera webbisar och en admin-portlet, som anv?nds av administrat?rer f?r att inaktivera webbisar (om n?gon lagt upp n?got ol?mpligt inneh?ll) samt f?r att uppdatera lucene-indexet. 
+# Portlets - för att editera webbisar  
+Applikationen har två portlets, en som används för att lägga till och uppdatera webbisar och en admin-portlet, som används av administratörer för att inaktivera webbisar (om någon lagt upp något olämpligt innehåll) samt för att uppdatera lucene-indexet. 
 
-Portletarna ?r i st?rsta m?jliga m?n uppbyggda enligt [referensarkitekturen](https://github.com/Vastra-Gotalandsregionen/oppna-program/wiki/Introduktion_till_RA ). De f?ljer t ex referensarkitekturen n?r det g?ller katalogstruktur och att maven2 anv?nds f?r bygge etc. Portletarna anv?nder sig d?remot inte av den teknikstack som referensarkitekturen f?respr?kar d? vissa av dessa ramverk (fr?mst JSF och facelets) inte har visat sig fungera ihop med nuvarande version av Websphere Portal. Ist?llet ?r portletarna implementerade mha av standarden JSR 286, utan n?gra specifika webb-ramverk som hj?lp. 
+Portletarna är i största möjliga mån uppbyggda enligt [referensarkitekturen](https://github.com/Vastra-Gotalandsregionen/oppna-program/wiki/Introduktion_till_RA ). De följer t ex referensarkitekturen när det gäller katalogstruktur och att maven2 används för bygge etc. Portletarna använder sig däremot inte av den teknikstack som referensarkitekturen förespråkar då vissa av dessa ramverk (främst JSF och facelets) inte har visat sig fungera ihop med nuvarande version av Websphere Portal. Istället är portletarna implementerade mha av standarden JSR 286, utan några specifika webb-ramverk som hjälp. 
 
-All konfiguration som beh?vs i portlettarna h?mtas fr?n web-applikationen via Spring remoting. Den enda konfig som beh?vs i portlet-projektet ?r allts? urlen till webprojektets Spring remoting-interface. Se avsnittet [konfiguration](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/Introduktion_till_Webbisar#Konfiguration ) nedan.
+All konfiguration som behövs i portlettarna hämtas från web-applikationen via Spring remoting. Den enda konfig som behövs i portlet-projektet är alltså urlen till webprojektets Spring remoting-interface. Se avsnittet [konfiguration](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/Introduktion_till_Webbisar#Konfiguration ) nedan.
 
-Den grundl?ggande arkitekturen f?r dessa portlets ?r sund, dock ?r kodbasen i stort behov av att lyftas till reference arkitekturen (SpringPortletMVC).
+Den grundläggande arkitekturen för dessa portlets är sund, dock är kodbasen i stort behov av att lyftas till reference arkitekturen (SpringPortletMVC).
 
 ## !EditWebbis Portlet 
-!EditWebbis portleten anv?nds av slutanv?ndarna f?r att l?gga till, uppdatera och ta bort webbisar. Portleten skall endast vara tillg?nglig d? man har loggat in i portalen med hj?lp av e-id. Korrekta r?ttigheter konfigureras i portalen, portleten i sig f?rut?tter att anv?ndaren ?r inloggad. 
+!EditWebbis portleten används av slutanvändarna för att lägga till, uppdatera och ta bort webbisar. Portleten skall endast vara tillgänglig då man har loggat in i portalen med hjälp av e-id. Korrekta rättigheter konfigureras i portalen, portleten i sig förutätter att användaren är inloggad. 
 
 ## !AdminEditWebbis Portlet 
-!AdminEditWebbis portleten ?r endast tillg?nglig f?r administrat?rer (konfigureras i portalen, sj?lva portleten f?ruts?tter att anv?ndaren ?r inloggad). Den anv?nds f?r att inaktivera/aktivera webbisar (inaktiva webbisar - inneb?r att de inte l?ngre syns i s?kningar och menyer) samt uppdatera lucene-indexet.
+!AdminEditWebbis portleten är endast tillgänglig för administratörer (konfigureras i portalen, själva portleten förutsätter att användaren är inloggad). Den används för att inaktivera/aktivera webbisar (inaktiva webbisar - innebär att de inte längre syns i sökningar och menyer) samt uppdatera lucene-indexet.
 
 # Widget 
 
-Webbapplikationen har f?rberett st?d f?r sk widgets, som m?jligg?r att man kan visa delar av webbisar-inneh?llet p? sin egen webbsida och samtidigt l?nka till webbisar. Det finns ett exempel som f?ljer med webbapplikationen i `widget-example.html`. Deployas per default p?: 
+Webbapplikationen har förberett stöd för sk widgets, som möjliggör att man kan visa delar av webbisar-innehållet på sin egen webbsida och samtidigt länka till webbisar. Det finns ett exempel som följer med webbapplikationen i `widget-example.html`. Deployas per default på: 
 
 `http://<host>/webbisar/widget-example.html`
 
-Exemplet anv?nder sig av en css-fil och en !JavaScript-fil
+Exemplet använder sig av en css-fil och en !JavaScript-fil
 
 `/style/widget.css`
 `/scripts/widget.js`
 
-Widget:en, som kommunicerar med webbapplikationen, baserar sig p? _JSON (!JavaScript Object Notation) with padding_. Det ?r en mekanism som m?jligg?r att en webbl?sare kan h?mta information fr?n en annan dom?n utan att s?kerhetsmodellen i webbl?saren blockerar det. Principen ?r att man ist?llet f?r att skicka tillbaka ett !JavaScript objekt i JSON-format fr?n servern, s? kapslar man in objektet i ett metodanrop:
+Widget:en, som kommunicerar med webbapplikationen, baserar sig på _JSON (!JavaScript Object Notation) with padding_. Det är en mekanism som möjliggör att en webbläsare kan hämta information från en annan domän utan att säkerhetsmodellen i webbläsaren blockerar det. Principen är att man istället för att skicka tillbaka ett !JavaScript objekt i JSON-format från servern, så kapslar man in objektet i ett metodanrop:
 
 `{"message", "hello"}`
 
-Blir s?ledes:
+Blir således:
 
 `callback({ "message", "hello"})`
 
-Sidan som tar emot anropet skapar dynamiskt en skript-tag och l?gger i head-elementet p? sidan. Skript-taggen pekar med src-attributet mot servern som har informationen. Skriptelementet evalueras och i detta fallet s? sker ett anrop till en funktion som heter callback p? sidan. Om sidan har definierat en s?dan funktion, s? kommer den att anropas med !JavaScript objektet och man kan anv?nda det f?r att dynamiskt f?r?ndra sidan.
+Sidan som tar emot anropet skapar dynamiskt en skript-tag och lägger i head-elementet på sidan. Skript-taggen pekar med src-attributet mot servern som har informationen. Skriptelementet evalueras och i detta fallet så sker ett anrop till en funktion som heter callback på sidan. Om sidan har definierat en sådan funktion, så kommer den att anropas med !JavaScript objektet och man kan använda det för att dynamiskt förändra sidan.
 
-Genom att titta p? exemplet, ffa widget.js, s? kan man f?rst? hur man kan anv?nda mekanismen f?r att bygga widgets p? sina egna sidor.
+Genom att titta på exemplet, ffa widget.js, så kan man förstå hur man kan använda mekanismen för att bygga widgets på sina egna sidor.
 
-Notera att s?kv?gar till widget.js samt json-controller ?r h?rdkodade i skript/html.
+Notera att sökvägar till widget.js samt json-controller är hårdkodade i skript/html.
 
 # Databas  
-Databasen best?r av tre tabeller. En f?r webbisen, en som inneh?ller namn p? f?r?ldrar (!WebbisParent) och en som inneh?ller mediainformation (!WebbisMediaFile). Webbis_id i sub-tabellerna kopplar till id i Webbis tabellen.
+Databasen består av tre tabeller. En för webbisen, en som innehåller namn på föräldrar (!WebbisParent) och en som innehåller mediainformation (!WebbisMediaFile). Webbis_id i sub-tabellerna kopplar till id i Webbis tabellen.
 
 ![](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/bilder/db_tabeller.png)
 
-En webbis kan ?ven vara kopplad till en annan webbis via multiple_birth_main_webbis_id, detta sker d? tvillingar/trillingar l?ggs upp. 
+En webbis kan även vara kopplad till en annan webbis via multiple_birth_main_webbis_id, detta sker då tvillingar/trillingar läggs upp. 
 
-Det ?r webb-applikationen som har kontakt med databasen, se system?versiktsbilden ovan. 
+Det är webb-applikationen som har kontakt med databasen, se systemöversiktsbilden ovan. 
 
 
 # Konfiguration  
 
-Konfiguration g?rs via ett antal konfigfiler. Dessa ?terfinns under `src/main/resources`, `src/main/resources/test` och `src/main/resources/prod` i respektive projekt (not: Under src/test/resources finns konfigurationsfiler som anv?nds vid enhetstester - dessa inst?llningar b?r dock fungera utan ?ndringar. Se t ex projektet core-bc/composites/svc).
+Konfiguration görs via ett antal konfigfiler. Dessa återfinns under `src/main/resources`, `src/main/resources/test` och `src/main/resources/prod` i respektive projekt (not: Under src/test/resources finns konfigurationsfiler som används vid enhetstester - dessa inställningar bör dock fungera utan ändringar. Se t ex projektet core-bc/composites/svc).
 
-I services-config.xml (composites/webcomp, module/portlet samt module/web) och faces-config.xml (modules/web) pekas en properties-fil ut. Man anger via profil vid Maven-bygget  om det ?r dev, poc eller prod-konfigurationen som skall anv?ndas. Ingen profil # dev, test  poc och prod = prod.
+I services-config.xml (composites/webcomp, module/portlet samt module/web) och faces-config.xml (modules/web) pekas en properties-fil ut. Man anger via profil vid Maven-bygget  om det är dev, poc eller prod-konfigurationen som skall användas. Ingen profil # dev, test  poc och prod = prod.
 
-Under core-bc/modules/web finns en security.properties.template som inneh?ller definition av de properties som inte ?r publika. V?rden f?r dessa properties finns incheckade i motsvarande security.properties i VGR's interna repo, denna fil m?ste manuellt checkas ut och kopieras in p? samma st?lle som .template-filen.
+Under core-bc/modules/web finns en security.properties.template som innehåller definition av de properties som inte är publika. Värden för dessa properties finns incheckade i motsvarande security.properties i VGR's interna repo, denna fil måste manuellt checkas ut och kopieras in på samma ställe som .template-filen.
 
-H?r f?ljer en uppst?llning kring de viktigaste konfigurationerna man kan g?ra i respektive projekt och fil: 
+Här följer en uppställning kring de viktigaste konfigurationerna man kan göra i respektive projekt och fil: 
 
-|| *Projekt* || *Konfigurations-fil* || *Inst?llning/property* || *F?rklaring* ||
-||core-bc/composites/webcomp, core-bc/modules/portlet, core-bc/modules/web samt tools/data-generator||services-config.xml (applicationContext-hibernate.xml f?r tools/data-generator)||`<context:property-placeholder location="classpath:application-prod.properties"/>`||Tidigare peka man h?r ut application-prod.properties, application-poc.properties eller application-dev.properties. Detta sker nu ist?llet med hj?lp av en profil vid maven-bygget. ||
-||core-bc/modules/portlet||application.properties||`webbapp.remoting.url`||H?r anger man urlen till Spring remoting-interfacet i webbappen. I dev-filen anger man sin lokala url och i prod-filen urlen till produktionsmilj?n (i dagsl?get test/utvecklingsmilj?n). N?r portletten deployas efterfr?gar den all sin konfiguration genom ett anrop till webappen p? denna url. D?rav att den enda konfigurationen som portletten beh?ver ?r urlen till webappens remoting-interface samt att viss konfig som anv?nds i portletten ligger i web-projektets konfig-filer (t ex FTP-konfigurationen). ||
-||core-bc/modules/web samt tools/data-generator||hibernate.cfg.xml||`hibernate.search.default.indexBase`||Pekar ut var lucene-indexet ska ligga, t ex `C:/webbisar/lucene/indexes`. Vid lokal utveckling kan man beh?va ?ndra denna inst?llning, om man inte k?r p? samma struktur som p? utv/test-servern. ||
-||core-bc/modules/web samt tools/data-generator||application.properties|| `webbisar.testMode` || Om denna ?r satt till TRUE till?ts man addera/editera webbisar utan krav p? inloggning.||
-||core-bc/modules/web samt tools/data-generator||application.properties|| `webbisar.multimediaFileBaseDir` || Katalog p? disk d?r bilderna ska sparas. Hit m?ste no-image.jpg, video-thumb.png och vglogga_2.gif (eller annan bild om s? anges i property webbisar.mailLogo) kopieras s? de finns tillg?ngliga f?r bl.a. portleten. Bilderna finns incheckade under images p? webappen.||
-||core-bc/modules/web samt tools/data-generator||application.properties|| `webbisar.multimediaFileBaseUrl` || URL d?r bilderna kan accessas via http (se [ovan](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/Introduktion_till_Webbisar#Servning_av_bilder )).||
-||core-bc/modules/web samt tools/data-generator||application.properties|| `webbisar.imageSize` || Storlek p? bilderna n?r de sparas p? disk (de skalas ner till denna storlek).||
-||core-bc/modules/web samt tools/data-generator||application.properties|| `webbisar.imageQuality` || Kvalitet p? bilderna n?r de sparas p? disk - 0 ?r l?gst och 100 ?r h?gst.||
-||core-bc/modules/web samt tools/data-generator||application.properties|| `webbisar.maxVideoFileSize` || Maximal storlek p? video till?ten f?r uppladdning.||
-||core-bc/modules/web samt tools/data-generator||application.properties|| `webbisar.baseUrl` || Root-URL f?r applikationen. ||
-||core-bc/modules/web samt tools/data-generator||application.properties|| `webbisar.remoteEditUrl` || L?nk till admin/edit-gr?nssnitt (portlet). ||
-||core-bc/modules/web samt tools/data-generator||security.properties|| `jdbc.url` samt `hibernate.connection.url` || B?da dessa ska ang JDBC-urlen till databasen. I den lokala utvecklingsmilj?n har vi anv?nt en lokal HSQL DB.||
-||core-bc/modules/web samt tools/data-generator||security.properties|| `jdbc.username` samt `hibernate.connection.username` || B?da dessa s?tts till anv?ndarnamnet i db.||
-||core-bc/modules/web samt tools/data-generator||security.properties|| `jdbc.password` samt `hibernate.connection.password` || B?da s?tts till db-l?senordet.||
-||core-bc/modules/web samt tools/data-generator||security.properties|| `webbisar.ftpConfiguration` || URL till ftp-gr?nssnittet inkl anv?ndarnamn och l?sen. Not: Detta anv?nds ifr?n portletten men anges h?r eftersom portletten efterfr?gar all sin konfiguration fr?n webappen. ||
-||core-bc/composites/svc||security.properties (ftp-inst?llningarna l?g tidigare i users.properties)|| - || Filen inneh?ller alla inst?llningar f?r respektive ftp-anv?ndare (denna fil pekas ut i den generella ftp-server-konfigen i composites/svc/services-config.xml). ||
-||core-bc/composites/svc||security.properties|| `ftpserver.user.<ftp-username>.userpassword` || MD5 krypterat l?senord till ftp-anv?ndaren med anv?ndarnamn `<ftp-username>`. Ska matcha inst?llningen i `webbisar.ftpConfiguration` ovan. Se http://www.iwebtool.com/md5 f?r hur man krypterar l?senordet. ||
-||core-bc/composite/svc||security.properties|| `ftpserver.user.<ftp-username>.homedirectory` || I denna katalog lagras bilderna som ftp:as upp med denna anv?ndare. Ska allts? matcha inst?llningen i `webbisar.multimediaFileBaseDir` ovan. ||
+| *Projekt* | *Konfigurations-fil* | *Inställning/property* | *Förklaring* |
+| --- | --- | --- | --- |
+|core-bc/composites/webcomp, core-bc/modules/portlet, core-bc/modules/web samt tools/data-generator|services-config.xml (applicationContext-hibernate.xml för tools/data-generator)|`<context:property-placeholder location="classpath:application-prod.properties"/>`|Tidigare peka man här ut application-prod.properties, application-poc.properties eller application-dev.properties. Detta sker nu istället med hjälp av en profil vid maven-bygget. |
+|core-bc/modules/portlet|application.properties|`webbapp.remoting.url`|Här anger man urlen till Spring remoting-interfacet i webbappen. I dev-filen anger man sin lokala url och i prod-filen urlen till produktionsmiljön (i dagsläget test/utvecklingsmiljön). När portletten deployas efterfrågar den all sin konfiguration genom ett anrop till webappen på denna url. Därav att den enda konfigurationen som portletten behöver är urlen till webappens remoting-interface samt att viss konfig som används i portletten ligger i web-projektets konfig-filer (t ex FTP-konfigurationen). |
+|core-bc/modules/web samt tools/data-generator|hibernate.cfg.xml|`hibernate.search.default.indexBase`|Pekar ut var lucene-indexet ska ligga, t ex `C:/webbisar/lucene/indexes`. Vid lokal utveckling kan man behöva ändra denna inställning, om man inte kör på samma struktur som på utv/test-servern. |
+|core-bc/modules/web samt tools/data-generator|application.properties| `webbisar.testMode` | Om denna är satt till TRUE tillåts man addera/editera webbisar utan krav på inloggning.|
+|core-bc/modules/web samt tools/data-generator|application.properties| `webbisar.multimediaFileBaseDir` | Katalog på disk där bilderna ska sparas. Hit måste no-image.jpg, video-thumb.png och vglogga_2.gif (eller annan bild om så anges i property webbisar.mailLogo) kopieras så de finns tillgängliga för bl.a. portleten. Bilderna finns incheckade under images på webappen.|
+|core-bc/modules/web samt tools/data-generator|application.properties| `webbisar.multimediaFileBaseUrl` | URL där bilderna kan accessas via http (se [ovan](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/Introduktion_till_Webbisar#Servning_av_bilder )).|
+|core-bc/modules/web samt tools/data-generator|application.properties| `webbisar.imageSize` | Storlek på bilderna när de sparas på disk (de skalas ner till denna storlek).|
+|core-bc/modules/web samt tools/data-generator|application.properties| `webbisar.imageQuality` | Kvalitet på bilderna när de sparas på disk - 0 är lägst och 100 är högst.|
+|core-bc/modules/web samt tools/data-generator|application.properties| `webbisar.maxVideoFileSize` | Maximal storlek på video tillåten för uppladdning.|
+|core-bc/modules/web samt tools/data-generator|application.properties| `webbisar.baseUrl` | Root-URL för applikationen. |
+|core-bc/modules/web samt tools/data-generator|application.properties| `webbisar.remoteEditUrl` | Länk till admin/edit-gränssnitt (portlet). |
+|core-bc/modules/web samt tools/data-generator|security.properties| `jdbc.url` samt `hibernate.connection.url` | Båda dessa ska ang JDBC-urlen till databasen. I den lokala utvecklingsmiljön har vi använt en lokal HSQL DB.|
+|core-bc/modules/web samt tools/data-generator|security.properties| `jdbc.username` samt `hibernate.connection.username` | Båda dessa sätts till användarnamnet i db.|
+|core-bc/modules/web samt tools/data-generator|security.properties| `jdbc.password` samt `hibernate.connection.password` | Båda sätts till db-lösenordet.|
+|core-bc/modules/web samt tools/data-generator|security.properties| `webbisar.ftpConfiguration` | URL till ftp-gränssnittet inkl användarnamn och lösen. Not: Detta används ifrån portletten men anges här eftersom portletten efterfrågar all sin konfiguration från webappen. |
+|core-bc/composites/svc|security.properties (ftp-inställningarna låg tidigare i users.properties)| - | Filen innehåller alla inställningar för respektive ftp-användare (denna fil pekas ut i den generella ftp-server-konfigen i composites/svc/services-config.xml). |
+|core-bc/composites/svc|security.properties| `ftpserver.user.<ftp-username>.userpassword` | MD5 krypterat lösenord till ftp-användaren med användarnamn `<ftp-username>`. Ska matcha inställningen i `webbisar.ftpConfiguration` ovan. Se http://www.iwebtool.com/md5 för hur man krypterar lösenordet. |
+|core-bc/composite/svc|security.properties| `ftpserver.user.<ftp-username>.homedirectory` | I denna katalog lagras bilderna som ftp:as upp med denna användare. Ska alltså matcha inställningen i `webbisar.multimediaFileBaseDir` ovan. |
 
-Se respektive konfigurationsfil samt k?llkoden f?r ?vrig konfig. 
+Se respektive konfigurationsfil samt källkoden för övrig konfig. 
 
-# S?tta upp sin lokala utvecklingsmilj? 
+# Sätta upp sin lokala utvecklingsmiljö 
 
-F?r att utveckla och k?ra projektet lokalt anv?nds referensarkitekturens utvecklingsmilj?. B?rja d?rf?r med att s?tta upp utvecklingsmilj?n enligt [referensarkitekturens instruktioner](https://github.com/Vastra-Gotalandsregionen/oppna-program/wiki/Anvisningar_Utvecklingsmiljo ). Se [Source](https://github.com/Vastra-Gotalandsregionen//oppna-program-webbisar/source/checkout ) f?r information om hur du checkar ut k?llkoden. 
+För att utveckla och köra projektet lokalt används referensarkitekturens utvecklingsmiljö. Börja därför med att sätta upp utvecklingsmiljön enligt [referensarkitekturens instruktioner](https://github.com/Vastra-Gotalandsregionen/oppna-program/wiki/Anvisningar_Utvecklingsmiljo ). Se [Source](https://github.com/Vastra-Gotalandsregionen//oppna-program-webbisar/source/checkout ) för information om hur du checkar ut källkoden. 
 
-F?r att k?ra webbisars webbapplikation och portlet lokalt beh?vs n?gra ytterligare inst?llningar. 
+För att köra webbisars webbapplikation och portlet lokalt behövs några ytterligare inställningar. 
 
 ## Ladda hem och installera en lokal databas 
-Databasen HSQL DB anv?nds lokalt f?r utveckling och test. I enhetstesterna k?rs den embedded och laddas hem (mha maven) och dras ig?ng automatiskt. 
+Databasen HSQL DB används lokalt för utveckling och test. I enhetstesterna körs den embedded och laddas hem (mha maven) och dras igång automatiskt. 
 
-D? man k?r webbappen i en lokal Tomcat s? beh?ver man dra ig?ng databasen som en separat process. 
+Då man kör webbappen i en lokal Tomcat så behöver man dra igång databasen som en separat process. 
 
-Ladda hem och packa upp HSQL DB 1.8.0 fr?n http://hsqldb.org/. Skapa en env-variabel `HSQLDB_HOME` som pekar p? din installation. 
+Ladda hem och packa upp HSQL DB 1.8.0 från http://hsqldb.org/. Skapa en env-variabel `HSQLDB_HOME` som pekar på din installation. 
 
-Skapa sedan en katalog d?r du vill ha databasen. Starta databasen i den katalogen med f?ljande kommando:
+Skapa sedan en katalog där du vill ha databasen. Starta databasen i den katalogen med följande kommando:
 
     java -cp $HSQLDB_HOME/lib/hsqldb.jar org.hsqldb.Server -database.0 file:webbisardb -dbname.0 webbisardb
     
 
-Not: Vid behov av att titta p? vad som finns i databasen kan f?ljande kommando anv?ndas f?r att starta HSQL DBs admingr?nssnitt (en swing-applikation som f?ljer med HSQL DB): 
+Not: Vid behov av att titta på vad som finns i databasen kan följande kommando användas för att starta HSQL DBs admingränssnitt (en swing-applikation som följer med HSQL DB): 
 
     java -cp $HSQLDB_HOME/lib/hsqldb.jar org.hsqldb.util.DatabaseManagerSwing
     
 
-De db-inst?llningar som ?terfinns i application-dev.properties (jdbc-url, anv?ndarnamn och l?senord) b?r fungera utan ?ndring. 
+De db-inställningar som återfinns i application-dev.properties (jdbc-url, användarnamn och lösenord) bör fungera utan ändring. 
 
-Fullst?ndig dokumentation ?ver HSQL DB finns [h?r](http://hsqldb.sourceforge.net/web/hsqlDocsFrame.html ).
+Fullständig dokumentation över HSQL DB finns [här](http://hsqldb.sourceforge.net/web/hsqlDocsFrame.html ).
 
-## Skapa en lokal katalog f?r lucene-indexet 
+## Skapa en lokal katalog för lucene-indexet 
 
-Skapa en katalog d?r du vill att lucene-indexet skall ligga. Peka ut denna katalog i hibernate.cfg.xml-filen, propertyn heter `hibernate.search.default.indexBase`, under src/main/resources i projekten core-bc/modules/web samt tools/data-generator. 
+Skapa en katalog där du vill att lucene-indexet skall ligga. Peka ut denna katalog i hibernate.cfg.xml-filen, propertyn heter `hibernate.search.default.indexBase`, under src/main/resources i projekten core-bc/modules/web samt tools/data-generator. 
 
-## Skapa en lokal katalog f?r mediafiler 
+## Skapa en lokal katalog för mediafiler 
 
-Skapa en katalog d?r mediafiler kan sparas lokalt. Peka ut denna katalog ifr?n projektet core-bc/modules/web -> filen security.properties -> propertyn `ftpserver.user.testuser.homedirectory` samt 
+Skapa en katalog där mediafiler kan sparas lokalt. Peka ut denna katalog ifrån projektet core-bc/modules/web -> filen security.properties -> propertyn `ftpserver.user.testuser.homedirectory` samt 
 projekten core-bc/modules/web och tools/data-generator -> filen application-dev.properties -> propertyn `webbisar.imageBaseDir`. 
 
 ## Konfigurera din lokala Tomcat att serva mediafiler 
-F?lj instruktionerna [ovan](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/Introduktion_till_Webbisar#Servning_av_bilder ) f?r att l?ta Tomcat serva mediafiler fr?n disk via http. 
+Följ instruktionerna [ovan](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/Introduktion_till_Webbisar#Servning_av_bilder ) för att låta Tomcat serva mediafiler från disk via http. 
 
 Peka ut URLen i projekten core-bc/modules/web samt tools/data-generator -> filen application-dev.properties -> propertyn `webbisar.imageBaseUrl`.
 
 ## Populera den lokala databasen och lucene-indexet med testdata 
 
-Endera l?gger man upp testdata mha det medf?ljande skript (en vanlig Java-klass) som finns f?r detta syfte, eller s? l?gger man manuellt upp en eller flera webbisar via portletten.
+Endera lägger man upp testdata mha det medföljande skript (en vanlig Java-klass) som finns för detta syfte, eller så lägger man manuellt upp en eller flera webbisar via portletten.
 
-Observera att testdataskriptet l?gger upp _mycket_ testdata och d?rf?r tar relativt l?ng tid att k?ra: 
+Observera att testdataskriptet lägger upp _mycket_ testdata och därför tar relativt lång tid att köra: 
 
-  * K?r tools/data-generator -> !WebbisGenerator.java (OBS tar l?ng tid! Kontrollera loggen efter "Closing JPA !EntityManagerFactory for persistence unit 'dbschema'", detta indikerar att skriptet ?r klart.)
-  * K?r d?refter tools/data-generator -> !WebbisIndexer.java f?r att indexera om - ?ven detta tar l?ng tid. Alternativt kan man aktivera indexeringen via admin-portleten.
+  * Kör tools/data-generator -> !WebbisGenerator.java (OBS tar lång tid! Kontrollera loggen efter "Closing JPA !EntityManagerFactory for persistence unit 'dbschema'", detta indikerar att skriptet är klart.)
+  * Kör därefter tools/data-generator -> !WebbisIndexer.java för att indexera om - även detta tar lång tid. Alternativt kan man aktivera indexeringen via admin-portleten.
 
-Testskriptet skapar webbisar som l?nkar till ett antal testbilder som beh?ver l?ggas upp manuellt. Testbilderna skall heta 0-10.jpg och placeras i roten p? din lokala katalog f?r mediafilerna. Tidigare l?g en zip med bilder incheckad under data-generator/test-images, men denna har tagits bort av r?ttighets-/integritetssk?l.
+Testskriptet skapar webbisar som länkar till ett antal testbilder som behöver läggas upp manuellt. Testbilderna skall heta 0-10.jpg och placeras i roten på din lokala katalog för mediafilerna. Tidigare låg en zip med bilder incheckad under data-generator/test-images, men denna har tagits bort av rättighets-/integritetsskäl.
 
 ## Testa portlets/webapp lokalt 
 
-Projektet byggs och deployas som de flesta andra projekt p? ?ppna program, bygg med maven och deploya via VGR's bundlade Eclipse p? en lokal instans av Liferay.
+Projektet byggs och deployas som de flesta andra projekt på Öppna program, bygg med maven och deploya via VGR's bundlade Eclipse på en lokal instans av Liferay.
 
 # Deployment / Release  
 
-F?r att bygga till utv-milj?/test/produktion beh?ver man se till att r?tt properties ?r satta i respektive projekt genom att ange motsvarande profil vid mavenbygge. Se avsnittet [konfiguration](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/Introduktion_till_Webbisar#Konfiguration ) ovan f?r information om vilka properties som beh?ver s?ttas. Lucene-indexet ska pekas ut r?tt i hibernate.cfg.xml.
+För att bygga till utv-miljö/test/produktion behöver man se till att rätt properties är satta i respektive projekt genom att ange motsvarande profil vid mavenbygge. Se avsnittet [konfiguration](https://github.com/Vastra-Gotalandsregionen/oppna-program-webbisar/wiki/Introduktion_till_Webbisar#Konfiguration ) ovan för information om vilka properties som behöver sättas. Lucene-indexet ska pekas ut rätt i hibernate.cfg.xml.
 
-Ett till?gg till mavenbygget ?r att det finns ytterligare en profil att ta h?nsyn till. Om portletarna skall deployas p? WebSphere m?ste profilen 'wsp' anv?ndas. Annars byggs/releasas projektet som vanligt enligt [Bygganvisningar, ?ppna program](https://github.com/Vastra-Gotalandsregionen/oppna-program/wiki/Bygganvisningar_Oppna_Program ).
+Ett tillägg till mavenbygget är att det finns ytterligare en profil att ta hänsyn till. Om portletarna skall deployas på WebSphere måste profilen 'wsp' användas. Annars byggs/releasas projektet som vanligt enligt [Bygganvisningar, Öppna program](https://github.com/Vastra-Gotalandsregionen/oppna-program/wiki/Bygganvisningar_Oppna_Program ).
 
 # Tomcat i test/produktion (webapp)  
 
 ## Test 
-Tomcat ?r i test/utv-milj?n installerat som en windows service (Apache Tomcat Tomcat55).
+Tomcat är i test/utv-miljön installerat som en windows service (Apache Tomcat Tomcat55).
 
-F?r att avinstallera:
+För att avinstallera:
 
 `> cd C:\webbisar\apache-tomcat-5.5.27\bin`
 `> service.bat remove Tomcat55`
 
-F?r att installera
+För att installera
 
 `> cd C:\webbisar\apache-tomcat-5.5.27\bin`
 `> service.bat install Tomcat55`
 
-Man kan editera service.bat skriptet f?r att t ex ?ka minnet f?r Tomcat.
+Man kan editera service.bat skriptet för att t ex öka minnet för Tomcat.
 
 ## Produktion 
-Tomcat ?r i produktionsmilj?n installerad som en windows service (Apache Tomcat 6).
+Tomcat är i produktionsmiljön installerad som en windows service (Apache Tomcat 6).
 
-F?r att t.ex. ?ka minnet f?r Tomcat f?r man g? in i programmenyn / Apache Tomcat 6.0 / Configure Tomcat
+För att t.ex. öka minnet för Tomcat får man gå in i programmenyn / Apache Tomcat 6.0 / Configure Tomcat
 
 # websphere eller liferay i test och produktion (portlets)  
 
-F?r n?rvarande anv?nds WebSphere f?r test och produktion n?r det g?ller portlets. Tanken ?r att migrering skall ske till Liferay inom kort, vilket ?ven f?rberetts f?r i projektet.
+För närvarande används WebSphere för test och produktion när det gäller portlets. Tanken är att migrering skall ske till Liferay inom kort, vilket även förberetts för i projektet.
 
 # Subversion  
-Se [Source](https://github.com/Vastra-Gotalandsregionen//oppna-program-webbisar/source/checkout ) f?r information om hur du checkar ut k?llkoden. 
+Se [Source](https://github.com/Vastra-Gotalandsregionen//oppna-program-webbisar/source/checkout ) för information om hur du checkar ut källkoden. 
 
 # CI Server (Hudson)  
-Detta projekt byggs p? VGRs interna Hudson-server. Denna ?r bara tillg?nglig internt p? VGR.
+Detta projekt byggs på VGRs interna Hudson-server. Denna är bara tillgänglig internt på VGR.
